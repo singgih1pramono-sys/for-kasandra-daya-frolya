@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#d81b60">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Untuk Kamu">
+<title>Untuk Kamu ❤️</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --accent: #d81b60;
+    --accent-soft: #f8bbd0;
+    --text: #4a1c3a;
+    --card: rgba(255, 255, 255, 0.75);
+    --paper: #fffdf5;
+    --env-body: #fff8fb;
+    --env-flap: #ffcdd2;
+    --env-shadow: rgba(0,0,0,0.1);
+  }
+  html, body {
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    touch-action: manipulation;
+  }
+  body {
+    background: linear-gradient(-45deg, #ffeef2, #fce4ec, #f8bbd0, #fce4ec);
+    background-size: 400% 400%;
+    animation: gradientBG 16s ease infinite;
+    color: var(--text);
+    padding-bottom: env(safe-area-inset-bottom);
+    position: relative;
+    z-index: 1;
+    overscroll-behavior: none;
+  }
+
+  /* Loader */
+  #loading {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(-45deg, #ffeef2, #fce4ec, #f8bbd0, #fce4ec);
+    background-size: 400% 400%;
+    animation: gradientBG 16s ease infinite;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.8s ease;
+  }
+  #loading.hidden { opacity: 0; pointer-events: none; }
+  .loader-heart { font-size: 3.5rem; animation: heartbeat 1.2s ease-in-out infinite; margin-bottom: 12px; }
+  @keyframes heartbeat { 0%,100%{transform:scale(1)}50%{transform:scale(1.25)} }
+  #loading p { color: var(--text); opacity: 0.8; font-size: 1rem; }
+
+  /* Background */
+  .bg-layer { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .sakura-tree {
+    position: absolute;
+    bottom: env(safe-area-inset-bottom);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .sakura-trunk {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 12px;
+    height: 100px;
+    background: #8d6e63;
+    border-radius: 6px;
+  }
+  .sakura-branch {
+    position: absolute;
+    bottom: 70px;
+    left: 50%;
+    width: 50px;
+    height: 16px;
+    background: #8d6e63;
+    border-radius: 8px;
+    transform: rotate(-25deg) translateX(-20px);
+  }
+  .sakura-branch-2 {
+    position: absolute;
+    bottom: 90px;
+    left: 50%;
+    width: 45px;
+    height: 14px;
+    background: #8d6e63;
+    border-radius: 8px;
+    transform: rotate(25deg) translateX(18px);
+  }
+  .sakura-blossoms {
+    position: absolute;
+    top: -50px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 160px;
+    height: 180px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffcdd2 0%, #f8bbd0 40%, transparent 70%);
+    opacity: 0.9;
+    filter: blur(6px);
+    animation: sakuraSway 4s ease-in-out infinite;
+  }
+  @keyframes sakuraSway { 0%,100%{transform:translateX(-50%)rotate(-2deg)}50%{transform:translateX(-50%)rotate(2deg)} }
+  .bokeh-circle {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    filter: blur(20px);
+    opacity: 0;
+    animation: bokehFloat linear infinite;
+  }
+  @keyframes bokehFloat { 0% { transform: translateY(110vh) scale(0.4); opacity: 0; } 20% { opacity: 0.6; } 80% { opacity: 0.6; } 100% { transform: translateY(-15vh) scale(1.1); opacity: 0; } }
+  .flower {
+    position: absolute;
+    font-size: 1.8rem;
+    animation: float linear infinite;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+  }
+  @keyframes float { 0% { transform: translateY(0) rotate(0deg); opacity: 0.85; } 50% { transform: translateY(-35px) rotate(180deg); opacity: 1; } 100% { transform: translateY(-90vh) rotate(360deg); opacity: 0; } }
+  .petal {
+    position: absolute;
+    width: 8px; height: 8px;
+    background: #ffb7ce;
+    border-radius: 50%;
+    opacity: 0.7;
+    pointer-events: none;
+    animation: fallPetal linear infinite;
+  }
+  @keyframes fallPetal { 0% { transform: translateY(-8vh) rotate(0deg); opacity: 0.7; } 100% { transform: translateY(100vh) rotate(540deg); opacity: 0; } }
+  .float-heart {
+    position: absolute;
+    font-size: 1.4rem;
+    pointer-events: none;
+    animation: floatHeart linear infinite;
+    filter: drop-shadow(0 2px 4px rgba(216,27,96,0.3));
+  }
+  @keyframes floatHeart { 0% { transform: translateY(110vh) scale(0.8) rotate(0deg); opacity: 0; } 10% { opacity: 0.9; } 90% { opacity: 0.9; } 100% { transform: translateY(-12vh) scale(1.1) rotate(360deg); opacity: 0; } }
+  .float-text {
+    position: absolute;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    color: var(--accent);
+    pointer-events: none;
+    animation: floatText linear infinite;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+    white-space: nowrap;
+  }
+  @keyframes floatText { 0% { transform: translateY(110vh) scale(0.9); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(-12vh) scale(1.1); opacity: 0; } }
+  .sparkle {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: #fff;
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+  }
+  @keyframes twinkle { 0%,100%{opacity:0;transform:scale(0.5)}50%{opacity:1;transform:scale(1.2)} }
+  .heart-trail {
+    position: fixed;
+    pointer-events: none;
+    z-index: 40;
+    font-size: 1.2rem;
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.4s;
+  }
+
+  /* Progress */
+  .progress-wrap {
+    position: fixed;
+    top: 14px; left: 50%; transform: translateX(-50%);
+    width: 260px; height: 5px;
+    background: rgba(255,255,255,0.35);
+    border-radius: 10px;
+    z-index: 60;
+    overflow: hidden;
+    backdrop-filter: blur(4px);
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #f8bbd0);
+    width: 0%;
+    transition: width 0.6s ease;
+  }
+
+  /* Slides */
+  .slide {
+    position: fixed;
+    inset: 0;
+    background: rgba(255,255,255,0.5);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    opacity: 1;
+    transition: opacity 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .slide.hidden { opacity: 0; pointer-events: none; }
+  .slide.scrollable { align-items: flex-start; padding-top: 7vh; overflow-y: auto; padding-bottom: env(safe-area-inset-bottom); -webkit-overflow-scrolling: touch; }
+
+  .intro-card { text-align: center; }
+  .intro-card h2 { color: var(--accent); margin-bottom: 6px; font-size: clamp(1.3rem, 5vw, 1.8rem); text-shadow: 0 2px 4px rgba(216,27,96,0.25); }
+  .intro-card p { opacity: 0.85; font-size: clamp(0.95rem, 4vw, 1.05rem); margin-bottom: 24px; }
+
+  /* Message Pages */
+  .msg-page { flex-direction: column; padding: 32px 16px; text-align: center; }
+  .msg-card {
+    background: #fffdfa;
+    border: 1.5px solid #f48fb1;
+    border-radius: 24px;
+    padding: 34px 20px;
+    max-width: 600px;
+    width: 92%;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.1);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease;
+  }
+  .msg-card:active { transform: scale(0.97); }
+  .msg-card > * { position: relative; z-index: 1; }
+  .msg-tag {
+    display: inline-block;
+    background: var(--accent);
+    color: white;
+    padding: 5px 14px;
+    border-radius: 18px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    margin-bottom: 14px;
+    letter-spacing: 0.8px;
+    box-shadow: 0 4px 10px rgba(216,27,96,0.3);
+  }
+  .msg-card h3 { color: var(--accent); font-size: clamp(1.2rem, 4.5vw, 1.5rem); margin-bottom: 20px; }
+  #msg-isi { font-size: clamp(0.95rem, 3.5vw, 1.05rem); line-height: 1.8; color: #444; margin-bottom: 28px; min-height: 160px; text-align: center; white-space: pre-wrap; }
+  .btn-next-msg {
+    background: linear-gradient(135deg, var(--accent), #c2185b);
+    color: white;
+    border: none;
+    padding: 14px 32px;
+    border-radius: 40px;
+    font-size: 0.95rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(216,27,96,0.4);
+    transition: transform 0.15s, box-shadow 0.15s;
+    letter-spacing: 0.5px;
+    opacity: 0.6;
+    pointer-events: none;
+    min-height: 48px;
+    width: 100%;
+    max-width: 260px;
+    margin: 0 auto;
+    display: block;
+  }
+  .btn-next-msg.ready { opacity: 1; pointer-events: auto; }
+  .btn-next-msg:active { transform: scale(0.94); }
+  .btn-next-msg:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(216,27,96,0.55); }
+  .skip-btn {
+    margin-top: 14px;
+    background: transparent;
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+    padding: 10px 22px;
+    border-radius: 40px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    min-height: 44px;
+    width: 100%;
+    max-width: 240px;
+    margin: 0 auto;
+    display: block;
+  }
+  .skip-btn:active { background: rgba(216,27,96,0.1); }
+  .skip-btn:hover { background: var(--accent); color: white; }
+
+  /* Envelope */
+  .envelope-wrap {
+    position: relative;
+    width: min(400px, 90vw);
+    height: min(260px, 55vh);
+    cursor: pointer;
+    z-index: 10;
+    filter: drop-shadow(0 16px 32px rgba(0,0,0,0.12));
+  }
+  .envelope-shadow {
+    position: absolute;
+    bottom: 14px; left: 50%;
+    transform: translateX(-50%);
+    width: min(340px, 82vw); height: 20px;
+    background: rgba(0,0,0,0.1);
+    border-radius: 50%;
+    filter: blur(8px);
+    z-index: 1;
+    transition: transform 0.5s ease, opacity 0.5s ease;
+  }
+  .envelope-wrap.opened .envelope-shadow { transform: translateX(-50%) scale(0.3); opacity: 0; }
+  .envelope-body {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 58%;
+    background: var(--env-body);
+    border: 2px solid #f48fb1;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    box-shadow: 0 8px 22px var(--env-shadow);
+    z-index: 2;
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    overflow: hidden;
+  }
+  .envelope-wrap.opened .envelope-body { transform: translateY(70px); }
+  .addr-line {
+    position: absolute;
+    left: 26px;
+    height: 1.5px;
+    background: #f48fb1;
+    opacity: 0.6;
+    border-radius: 2px;
+  }
+  .addr-line:nth-child(1) { top: 34px; width: 55%; }
+  .addr-line:nth-child(2) { top: 50px; width: 45%; }
+  .addr-line:nth-child(3) { top: 66px; width: 35%; }
+  .stamp {
+    position: absolute;
+    top: 18px; right: 22px;
+    width: 46px; height: 46px;
+    background: #fff;
+    border: 2.5px dashed var(--accent);
+    border-radius: 50%;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    box-shadow: 0 3px 10px var(--env-shadow);
+    animation: stampBounce 2.5s ease-in-out infinite;
+  }
+  @keyframes stampBounce { 0%,100%{transform:translateY(0)rotate(0)}50%{transform:translateY(-6px)rotate(4deg)} }
+  .envelope-flap {
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: min(200px, 42vw) solid transparent;
+    border-right: min(200px, 42vw) solid transparent;
+    border-bottom: 150px solid var(--env-flap);
+    border-top: 40px solid transparent;
+    border-radius: 7px 7px 0 0;
+    box-shadow: 0 -6px 16px var(--env-shadow);
+    transform-origin: top center;
+    transition: transform 0.7s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 4;
+  }
+  .envelope-wrap.opened .envelope-flap { transform: translateX(-50%) rotateX(180deg); }
+  .envelope-flap::before {
+    content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:0;height:0;border-left:min(200px,42vw)solid transparent;border-right:min(200px,42vw)solid transparent;border-bottom:50px solid rgba(255,255,255,0.4);pointer-events:none;
+  }
+  .heart-seal {
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)scale(1);
+    font-size:clamp(1.8rem, 4vw, 2.6rem);color:var(--accent);z-index:5;
+    filter:drop-shadow(0 4px 8px rgba(0,0,0,0.2));transition:transform .7s,opacity .3s;animation:heartbeat 2.8s ease-in-out infinite;cursor:pointer;
+  }
+  @keyframes heartbeat {0%,100%{transform:translate(-50%,-50%)scale(1)}20%{transform:translate(-50%,-50%)scale(1.1)}40%{transform:translate(-50%,-50%)scale(1)}60%{transform:translate(-50%,-50%)scale(1.05)}80%{transform:translate(-50%,-50%)scale(1)}}
+  .envelope-wrap.opened .heart-seal {transform:translate(-50%,-150%)scale(0.4);opacity:0;}
+  .letter-reveal {
+    position:absolute;bottom:-190px;left:50%;transform:translateX(-50%);
+    width:min(320px,88vw);height:320px;background:#fffdfa;border:1.5px solid #f48fb1;border-radius:7px;
+    box-shadow:0 14px 40px rgba(0,0,0,0.16);padding:28px 20px;font-size:clamp(.8rem,3vw,.9rem);color:#555;text-align:center;line-height:1.6;
+    opacity:0;z-index:3;pointer-events:none;transition:opacity .5s ease .5s,transform .8s cubic-bezier(.2,.8,.2,1) .5s;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+  }
+  .envelope-wrap.opened .letter-reveal {opacity:1;transform:translateX(-50%)translateY(-250px);pointer-events:auto;}
+  .btn-lanjut-hadiah {
+    margin-top:22px;background:linear-gradient(135deg,var(--accent),#c2185b);color:white;border:none;
+    padding:12px 28px;border-radius:40px;font-size:0.95rem;font-weight:800;cursor:pointer;
+    box-shadow:0 6px 18px rgba(216,27,96,0.4);transition:transform .15s,box-shadow .15s;letter-spacing:.5px;opacity:.6;pointer-events:none;min-height:46px;width:100%;max-width:240px;display:block;margin-left:auto;margin-right:auto;
+  }
+  .btn-lanjut-hadiah.ready{opacity:1;pointer-events:auto}
+  .btn-lanjut-hadiah:active{transform:scale(.94)}
+  .btn-lanjut-hadiah:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(216,27,96,0.55)}
+
+  /* Confetti Canvas */
+  #confetti-canvas{position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:70;}
+
+  /* Gift Box */
+  .gift-wrap{text-align:center;animation:popIn .7s cubic-bezier(.2,.8,.2,1)}
+  @keyframes popIn{from{opacity:0;transform:scale(.75)}to{opacity:1;transform:scale(1)}}
+  .gift-box{width:100px;height:88px;background:var(--accent);margin:0 auto 18px;position:relative;border-radius:5px;box-shadow:0 8px 24px rgba(216,27,96,0.4);cursor:pointer;transition:transform .2s;min-height:88px}
+  .gift-box:active{transform:scale(.93)}
+  .gift-box::before{content:'';position:absolute;top:-10px;left:0;width:100%;height:20px;background:#fff;z-index:2}
+  .gift-box::after{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:20px;height:90px;background:#fff;z-index:2}
+  .gift-open{font-size:2.6rem;margin-bottom:14px;animation:shake .5s ease-in-out infinite}
+  @keyframes shake{0%,100%{transform:rotate(-4deg)}25%{transform:rotate(4deg)}75%{transform:rotate(-2deg)}}
+  .gift-text{font-size:clamp(0.95rem,3.5vw,1.1rem);color:var(--text);line-height:1.5}
+
+  /* Main Content */
+  .main-content{max-width:760px;margin:0 auto;padding:16px 10px;position:relative;z-index:2}
+  header{text-align:center;margin-bottom:32px}
+  h1{font-size:clamp(1.9rem,7vw,2.6rem);margin-bottom:8px;color:var(--accent);text-shadow:0 2px 4px rgba(216,27,96,0.15)}
+  #ketik{min-height:1.4em;display:inline-block;margin-top:8px;font-size:clamp(0.95rem,3.5vw,1.05rem);opacity:0.9}
+
+  .countdown{
+    background:var(--card);border-radius:22px;padding:22px 14px;margin-bottom:36px;text-align:center;
+    box-shadow:0 10px 32px rgba(0,0,0,0.07);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.5);
+    animation:fadeInUp .7s ease both
+  }
+  .countdown h2{margin-bottom:18px;color:var(--accent);font-size:clamp(1rem,3.5vw,1.3rem)}
+  .timer{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+  .timer-box{background:rgba(255,255,255,0.5);padding:10px 12px;border-radius:14px;min-width:68px;box-shadow:0 3px 8px rgba(0,0,0,0.04)}
+  .timer-box span{display:block;font-size:clamp(1.3rem,4.5vw,2rem);font-weight:800;color:var(--accent)}
+  .timer-box label{font-size:clamp(0.7rem,2vw,0.75rem);text-transform:uppercase;opacity:0.75;letter-spacing:0.8px}
+
+  /* Puisi */
+  .puisi{margin-bottom:44px;animation:fadeInUp .7s ease both;animation-delay:.05s}
+  .puisi h2{text-align:center;margin-bottom:24px;color:var(--accent);font-size:clamp(1.1rem,4vw,1.4rem)}
+  .puisi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px}
+  .puisi-card{
+    background:var(--card);border-radius:22px;padding:22px 18px;text-align:center;
+    box-shadow:0 8px 28px rgba(0,0,0,.07);border:1px solid rgba(255,255,255,.4);backdrop-filter:blur(8px);
+    transition:all .3s ease
+  }
+  .puisi-card:active{transform:scale(0.97)}
+  .puisi-card:hover{transform:translateY(-4px);border-color:var(--accent-soft)}
+  .puisi-emoji{font-size:2.6rem;margin-bottom:12px;display:block}
+  .puisi-title{font-weight:800;font-size:clamp(0.95rem,3vw,1.05rem);color:var(--accent);margin-bottom:8px}
+  .puisi-text{font-size:clamp(0.8rem,2.8vw,0.9rem);line-height:1.6;color:#444;font-style:italic}
+
+  .bucket{margin-bottom:44px;animation:fadeInUp .7s ease both;animation-delay:.1s}
+  .bucket h2{text-align:center;margin-bottom:24px;color:var(--accent);font-size:clamp(1.2rem,4.5vw,1.5rem)}
+  .bucket-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px}
+  .bucket-card{
+    background:var(--card);border-radius:18px;padding:18px;text-align:center;
+    box-shadow:0 5px 16px rgba(0,0,0,.06);border:1px solid rgba(255,255,255,.4);
+    transition:all .25s cubic-bezier(.2,.8,.2,1);cursor:pointer;backdrop-filter:blur(6px)
+  }
+  .bucket-card:active{transform:scale(0.95)}
+  .bucket-card:hover{transform:translateY(-5px)scale(1.02);border-color:var(--accent-soft);box-shadow:0 10px 26px rgba(216,27,96,.15)}
+  .bucket-emoji{font-size:clamp(2.2rem,7vw,3rem);margin-bottom:8px;display:block;transition:transform .25s}
+  .bucket-card:hover .bucket-emoji{transform:rotate(12deg)scale(1.15)}
+  .bucket-nama{font-weight:800;font-size:clamp(0.95rem,3vw,1.1rem);margin-bottom:4px;color:var(--text)}
+  .bucket-arti{font-size:clamp(0.75rem,2.5vw,0.8rem);opacity:0.75;margin-bottom:14px}
+  .bucket-msg{margin-top:10px;font-size:clamp(0.7rem,2.5vw,0.8rem);opacity:0;color:var(--accent);font-weight:700;transition:opacity .25s;border-top:1px solid rgba(216,27,96,.2);padding-top:7px}
+  .bucket-msg.show{opacity:1}
+
+  .alasan{margin-bottom:44px;animation:fadeInUp .7s ease both;animation-delay:.15s}
+  .alasan h2{text-align:center;margin-bottom:24px;color:var(--accent);font-size:clamp(1.1rem,4vw,1.4rem)}
+  .alasan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px}
+  .alasan-card{
+    background:var(--card);border-radius:18px;padding:20px 14px;text-align:center;
+    box-shadow:0 5px 16px rgba(0,0,0,.05);border:1px solid rgba(255,255,255,.4);backdrop-filter:blur(6px);
+    transition:all .25s ease;opacity:0;animation:floatCard .7s ease forwards
+  }
+  .alasan-card:nth-child(1){animation-delay:0.04s}.alasan-card:nth-child(2){animation-delay:0.12s}
+  .alasan-card:nth-child(3){animation-delay:0.2s}.alasan-card:nth-child(4){animation-delay:0.28s}
+  .alasan-card:nth-child(5){animation-delay:0.36s}.alasan-card:nth-child(6){animation-delay:0.44s}
+  .alasan-card:nth-child(7){animation-delay:0.52s}.alasan-card:nth-child(8){animation-delay:0.6s}
+  .alasan-card:nth-child(9){animation-delay:0.68s}.alasan-card:nth-child(10){animation-delay:0.76s}
+  .alasan-card:active{transform:scale(0.97)}
+  .alasan-card:hover{transform:translateY(-4px);border-color:var(--accent-soft)}
+  .alasan-emoji{font-size:clamp(1.8rem,5.5vw,2.6rem);margin-bottom:10px;display:block}
+  .alasan-teks{font-size:clamp(0.8rem,3vw,0.9rem);line-height:1.5;color:#555}
+
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:44px;animation:fadeInUp .7s ease both;animation-delay:.22s}
+  @media(max-width:640px){.split{grid-template-columns:1fr}}
+  .column{
+    background:var(--card);border-radius:22px;padding:22px;
+    box-shadow:0 8px 28px rgba(0,0,0,0.06);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.5)
+  }
+  .column h3{margin-bottom:18px;color:var(--accent);text-align:center;font-size:clamp(1rem,3.5vw,1.25rem)}
+  .list-item{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid rgba(0,0,0,0.04)}
+  .list-item:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+  .emoji{font-size:clamp(1.1rem,3.5vw,1.6rem);flex-shrink:0}
+  .item-info h4{margin-bottom:2px;font-size:clamp(0.9rem,3vw,0.98rem)}
+  .item-catatan{font-size:clamp(0.75rem,2.5vw,0.82rem);opacity:0.7}
+  .stars{color:#ffb300;margin-left:5px;font-weight:800}
+
+  .pesan{text-align:center;margin-bottom:46px;animation:fadeInUp .7s ease both;animation-delay:.28s}
+  .pesan p{font-size:clamp(0.95rem,3.5vw,1.05rem);line-height:1.8;margin-bottom:14px}
+  .btn-buka{
+    background:linear-gradient(135deg,var(--accent),#c2185b);color:white;border:none;
+    padding:14px 30px;border-radius:40px;font-size:0.95rem;font-weight:800;cursor:pointer;
+    box-shadow:0 6px 18px rgba(216,27,96,0.4);transition:transform .15s,box-shadow .15s;letter-spacing:.5px;min-height:48px;display:inline-block;
+  }
+  .btn-buka:active{transform:scale(0.95)}
+  .btn-buka:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(216,27,96,0.55)}
+  .share-wrap{text-align:center;margin-top:10px}
+  .share-btn{
+    background:rgba(255,255,255,0.6);border:1.5px solid var(--accent);color:var(--accent);
+    padding:10px 20px;border-radius:40px;font-size:clamp(0.8rem,3vw,0.85rem);font-weight:700;cursor:pointer;
+    transition:all .15s;display:inline-flex;align-items:center;gap:7px;min-height:44px
+  }
+  .share-btn:active{background:rgba(216,27,96,0.15)}
+  .share-btn:hover{background:var(--accent);color:white}
+
+  /* ======== SURAT RAHASIA MODAL (BULLETPROOF) ======== */
+  .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);justify-content:center;align-items:center;z-index:200;backdrop-filter:blur(8px);animation:fadeIn .35s ease;padding-bottom:env(safe-area-inset-bottom)}
+  .modal-content{background:#fffdfa;padding:0;border-radius:26px;max-width:540px;width:92%;box-shadow:0 16px 50px rgba(0,0,0,0.18);border:1px solid rgba(255,255,255,0.4);animation:slideUp .45s cubic-bezier(.2,.8,.2,1);overflow:hidden;position:relative}
+  .close{position:absolute;top:14px;right:18px;font-size:2rem;cursor:pointer;color:#aaa;transition:color .2s;z-index:2}
+  .close:active{color:var(--accent)}
+  .modal h2{color:var(--accent);margin-bottom:18px;font-size:clamp(1.1rem,3.5vw,1.4rem);text-align:center}
+
+  .letter-container {
+    padding: 30px 24px;
+    max-height: 70vh;
+    overflow-y: auto;
+    position: relative;
+  }
+  .letter-pages {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .letter-page {
+    background: var(--paper);
+    border-left: 4px solid var(--accent-soft);
+    border-radius: 12px;
+    padding: 24px 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    position: relative;
+  }
+  .letter-page.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .letter-page::before {
+    content: '';
+    position: absolute;
+    top: -8px; left: -8px;
+    width: 16px; height: 16px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+  .letter-page h3 { margin: 0 0 12px 0; color: var(--accent); font-size: clamp(1.1rem, 4vw, 1.3rem); }
+  .letter-page p { color: #444; line-height: 1.8; margin: 0; white-space: pre-wrap; font-size: clamp(0.9rem, 3vw, 1rem); }
+
+  .letter-nav {
+    display: flex;
+    justify-content: space-between;
+    padding: 20px 24px;
+    border-top: 1px solid rgba(0,0,0,0.06);
+    background: rgba(255,255,255,0.4);
+  }
+  .letter-nav-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 30px;
+    font-weight: 800;
+    cursor: pointer;
+    font-size: 0.9rem;
+    box-shadow: 0 4px 12px rgba(216,27,96,0.35);
+    transition: transform 0.15s;
+  }
+  .letter-nav-btn:active { transform: scale(0.95); }
+  .letter-nav-btn:disabled { opacity: 0.5; cursor: not-allowed; background: #ccc; }
+  .letter-counter {
+    font-size: 0.85rem;
+    color: #888;
+    font-weight: 700;
+  }
+
+  /* Music */
+  .music-wrap{
+    position:fixed;bottom:18px;right:18px;width:68px;height:68px;border-radius:50%;
+    background:linear-gradient(135deg,var(--accent),#c2185b);display:flex;align-items:center;justify-content:center;
+    cursor:pointer;z-index:150;box-shadow:0 6px 20px rgba(216,27,96,0.45);transition:transform .15s
+  }
+  .music-wrap:active{transform:scale(0.92)}.music-wrap:hover{transform:scale(1.05)}
+  .music-wrap span{color:white;font-size:clamp(1.4rem,4.5vw,1.8rem)}
+
+  .music-viz{
+    position:fixed;bottom:100px;right:22px;display:flex;gap:3px;align-items:flex-end;height:30px;
+    z-index:150;opacity:0;transition:opacity .25s
+  }
+  .viz-bar{width:3.5px;background:var(--accent);border-radius:2px;animation:viz .5s ease-in-out infinite}
+  @keyframes viz{0%,100%{height:3px;opacity:0.4}50%{height:18px;opacity:1}}
+  .viz-bar:nth-child(2){animation-delay:0.1s}.viz-bar:nth-child(3){animation-delay:0.18s}
+  .viz-bar:nth-child(4){animation-delay:0.26s}.viz-bar:nth-child(5){animation-delay:0.34s}
+
+  /* PWA Prompt */
+  #pwa-prompt{
+    position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,0.92);backdrop-filter:blur(8px);
+    padding:14px 18px;border-top:1px solid rgba(0,0,0,0.04);z-index:900;transform:translateY(100%);
+    transition:transform .35s ease;display:flex;align-items:center;gap:10px;font-size:0.85rem
+  }
+  #pwa-prompt.show{transform:translateY(0)}
+  #pwa-prompt button{background:var(--accent);color:white;border:none;padding:7px 14px;border-radius:20px;font-weight:700;cursor:pointer;font-size:0.85rem}
+  #pwa-prompt button:active{transform:scale(0.94)}
+  #pwa-prompt .dismiss{background:transparent;color:#888;margin-left:auto;padding:4px 8px}
+
+  footer{text-align:center;opacity:0.6;font-size:clamp(0.7rem,2vw,0.78rem);margin-bottom:env(safe-area-inset-bottom);letter-spacing:0.8px}
+
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes floatCard{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes slideUp{from{opacity:0;transform:translateY(35px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes gradientBG{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+</style>
+</head>
+<body>
+
+<div id="loading">
+  <div class="loader-heart">💖</div>
+  <p>Siapkan hati…</p>
+</div>
+
+<div class="bg-layer" id="bg-layer"></div>
+<div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+
+<!-- Slide 1: Amplop -->
+<div id="slide-1" class="slide">
+  <div class="intro-card">
+    <div class="envelope-wrap" id="envelope-wrap">
+      <div class="envelope-shadow"></div>
+      <div class="addr-line"></div><div class="addr-line"></div><div class="addr-line"></div>
+      <div class="envelope-body"></div>
+      <div class="stamp">💌</div>
+      <div class="envelope-flap"></div>
+      <div class="heart-seal" id="heart-seal">💖</div>
+      <div class="letter-reveal" id="letter-reveal">
+        <p id="letter-isi" style="margin-bottom:20px;"></p>
+        <button class="btn-lanjut-hadiah" id="btn-lanjut-hadiah">Buka Hadiah Utama →</button>
+      </div>
+    </div>
+    <h2>Tap amplop buat buka ❤️</h2>
+    <p>hadiah kecil buat kamu</p>
+  </div>
+</div>
+
+<!-- Slide 2: Gift -->
+<div id="slide-gift" class="slide hidden">
+  <div class="gift-wrap">
+    <div class="gift-box" id="gift-box"><div class="gift-open">🎁</div></div>
+    <div class="gift-text">Tap kotak kado buat lanjut<br>ke kata-kata buat kamu</div>
+  </div>
+</div>
+
+<!-- Slide 3: Kata 1 -->
+<div id="slide-2" class="slide msg-page hidden">
+  <div class="msg-card">
+    <span class="msg-tag">Kata Pertama</span>
+    <h3>Selamat Ulang Tahun, asayang ❤️</h3>
+    <div id="msg-isi-1"></div>
+    <button class="btn-next-msg" id="btn-next-1">Lanjut →</button>
+    <button class="skip-btn" id="skip-1">Lewati ke hadiah utama</button>
+  </div>
+</div>
+
+<!-- Slide 4: Kata 2 -->
+<div id="slide-3" class="slide msg-page hidden">
+  <div class="msg-card">
+    <span class="msg-tag">Kata Kedua</span>
+    <h3>Hal kecil yang selalu bikin teringat kamu</h3>
+    <div id="msg-isi-2"></div>
+    <button class="btn-next-msg" id="btn-next-2">Lanjut →</button>
+    <button class="skip-btn" id="skip-2">Lewati ke hadiah utama</button>
+  </div>
+</div>
+
+<!-- Slide 5: Kata 3 -->
+<div id="slide-4" class="slide msg-page hidden">
+  <div class="msg-card">
+    <span class="msg-tag">Kata Ketiga</span>
+    <h3>Apapun yang terjadi</h3>
+    <div id="msg-isi-3"></div>
+    <button class="btn-next-msg" id="btn-next-3">Lanjut →</button>
+    <button class="skip-btn" id="skip-3">Lewati ke hadiah utama</button>
+  </div>
+</div>
+
+<!-- Slide 6: Kata 4 -->
+<div id="slide-5" class="slide msg-page hidden">
+  <div class="msg-card">
+    <span class="msg-tag">Kata Keempat</span>
+    <h3>Janji buat kedepan</h3>
+    <div id="msg-isi-4"></div>
+    <button class="btn-next-msg" id="btn-next-4">Lanjut →</button>
+    <button class="skip-btn" id="skip-4">Lewati ke hadiah utama</button>
+  </div>
+</div>
+
+<!-- Slide 7: Kata 5 -->
+<div id="slide-6" class="slide msg-page hidden">
+  <div class="msg-card">
+    <span class="msg-tag">Kata Kelima</span>
+    <h3>Terima kasih telah ada</h3>
+    <div id="msg-isi-5"></div>
+    <button class="btn-next-msg" id="btn-next-5">Buka Hadiah Utama →</button>
+    <button class="skip-btn" id="skip-5">Lewati ke hadiah utama</button>
+  </div>
+</div>
+
+<!-- Slide 8: Web Utama -->
+<div id="slide-7" class="slide scrollable hidden">
+  <div class="main-content">
+    <header><h1>Untuk Kamu ❤️</h1><div id="ketik"></div></header>
+
+    <section class="countdown">
+      <h2 id="countdown-judul"></h2>
+      <div class="timer">
+        <div class="timer-box"><span id="hari">00</span><label>Hari</label></div>
+        <div class="timer-box"><span id="jam">00</span><label>Jam</label></div>
+        <div class="timer-box"><span id="menit">00</span><label>Menit</label></div>
+        <div class="timer-box"><span id="detik">00</span><label>Detik</label></div>
+      </div>
+    </section>
+
+    <section class="puisi">
+      <h2>📜 Puisi Buat Kamu</h2>
+      <div class="puisi-grid" id="puisi-grid"></div>
+    </section>
+
+    <section class="bucket">
+      <h2>💐 Bucket Bunga buat Kamu</h2>
+      <div class="bucket-grid" id="bucket-grid"></div>
+    </section>
+
+    <section class="alasan">
+      <h2>✨ Alasan Mengapa Kamu Istimewa</h2>
+      <div class="alasan-grid" id="alasan-grid"></div>
+    </section>
+
+    <section class="split">
+      <div class="column"><h3>🎮 Game yang Sering Kita Main</h3><div id="game-list"></div></div>
+      <div class="column"><h3>🎬 Film yang Pernah Kita Tonton</h3><div id="movie-list"></div></div>
+    </section>
+
+    <div class="pesan">
+      <p id="pesan-akhir"></p>
+      <button class="btn-buka" id="tombol-surat" onclick="bukaSurat()">Buka Surat Rahasia</button>
+      <div class="share-wrap"><button class="share-btn">📤 Bagikan ke WA</button></div>
+    </div>
+
+    <footer>Dibuat dengan ❤️ untuk <span id="penerima"></span></footer>
+  </div>
+
+  <!-- SURAT RAHASIA MODAL -->
+  <div class="modal" id="modal-surat">
+    <div class="modal-content">
+      <span class="close" id="tutup-surat">&times;</span>
+      <h2>Surat buatmu</h2>
+      <div class="letter-container">
+        <div class="letter-pages" id="letter-pages"></div>
+      </div>
+      <div class="letter-nav">
+        <button class="letter-nav-btn" id="letter-prev">Sebelumnya</button>
+        <span class="letter-counter" id="letter-counter">1 / 1</span>
+        <button class="letter-nav-btn" id="letter-next">Selanjutnya</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="bg-music" src="seasons.mp3" loop></audio>
+  <div class="music-wrap" id="music-wrap" title="Putar Musik"><span id="music-icon">🎵</span></div>
+  <div class="music-viz" id="music-viz">
+    <div class="viz-bar"></div><div class="viz-bar"></div><div class="viz-bar"></div><div class="viz-bar"></div><div class="viz-bar"></div>
+  </div>
+</div>
+
+<div id="pwa-prompt">
+  <span>Pasang "Untuk Kamu" di layar utama?</span>
+  <button id="pwa-install">Pasang</button>
+  <button class="dismiss" id="pwa-dismiss">✕</button>
+</div>
+
+<canvas id="confetti-canvas"></canvas>
+
+<script>
+// ================= KONFIGURASI =================
+const CONFIG = {
+  namaPenerima: "asayang",
+  eventName: "Hari Spesial Kita",
+  targetDate: "2026-12-26",
+  pesanAwal: "ga ada foto bareng lagi, tapi ada ini buat kamu.",
+  letterPendek: "buka amplop dulu, baru baca isinya. siap?",
+  messages: [
+    { tag:"Kata Pertama", title:"Selamat Ulang Tahun, asayang ❤️", text:"Selamat ulang tahun, asayang ❤️\n\nHari ini bukan cuma tanggal biasa. Hari ini adalah hari spesial, bukan cuma buat kamu, tapi buat kita berdua. Walau galeri HP mungkin kosong dari foto bareng kita sekarang, itu nggak berarti kenangan kita hilang. Setiap tawa, setiap game seru yang kita main bareng, setiap film yang kita nonton sambil ngomong-ngomong — semuanya itu foto sejati yang nggak akan pernah terhapus, meski galeri kosong.\n\nSemoga harimu selalu cerah kayak bunga gerbera kuning, penuh warna dan kehangatan. Semoga setiap detik hari ini bikin kamu tersenyum dan merasa paling spesial di dunia. Kamu adalah yang paling berharga." },
+    { tag:"Kata Kedua", title:"Hal kecil yang selalu bikin teringat kamu", text:"Ada banyak hal kecil yang selalu bikin teringat kamu. Suara yang enak didengar pas ngomongin apa saja, cara ngomong yang bikin tenang, dan mata yang bersinar pas bicara tentang hal yang kamu suka.\n\nKapan pun dan dimana pun, kamu selalu ada di sini. Setiap detik bareng berharga banget, dan beruntung banget bisa kenal kamu. Jadi harapannya cuma satu: semoga kamu selalu bahagia, selalu sehat, dan selalu tersenyum seindah bunga gerbera putih. Jangan lupa pamrih diri sendiri ya, asayang. Kamu worth it." },
+    { tag:"Kata Ketiga", title:"Apapun yang terjadi", text:"Apapun yang terjadi di depannya, ingat ya — kamu nggak sendirian. Mau selalu ada di sisi kamu, kapan pun kamu butuh dukungan atau cuma butuh temen curhat. Setiap tahun yang lewat, kamu semakin cantik, semakin hebat, dan semakin spesial.\n\nJadi ini hadiah kecil buat ulang tahun kamu hari ini. Tanpa kata-kata yang berlebihan, kamu tau betapa artinya kamu. Terima kasih udah ada. Terima kasih udah menjadi kamu.\n\nHappy Birthday, asayang. Kamu itu semuanya. Selalu." },
+    { tag:"Kata Keempat", title:"Janji buat kedepan", text:"Janji Gue satu hal: Gue akan selalu ada di sisi kamu, kapan pun kamu butuh dukungan atau cuma butuh temen curhat. Janji Gue akan selalu coba bikin kamu tersenyum, walau cuma dengan kata-kata sederhana atau teriakan sambil main game bareng.\n\nKedepan mungkin akan ada hari-hari yang tidak menyenangkan. Ada tantangan. Ada momen yang bikin kita lelah. Tapi ingat — kamu nggak sendirian. Gue ada di sini.\n\nTetap jadi dirimu ya, asayang. Dirimu yang Gue suka dan sayang." },
+    { tag:"Kata Kelima", title:"Terima kasih telah ada", text:"Terima kasih telah hadir dalam hidup Gue.\n\nTerima kasih telah jadi orang yang Gue percaya, orang yang bisa bikin Gue ngakak saat lagi down, dan orang yang Gue mau hadirkan di setiap hari spesial Gue.\n\nSelamat ulang tahun, asayang. Semoga tahun ini lebih baik dari tahun lalu, dan semoga kita selalu ada bersama di setiap momen yang datang.\n\nAku sayang kamu, selalu." }
+  ],
+  bucketBunga:[
+    {nama:"Gerbera Merah",arti:"cinta yang jujur",emoji:"🌼",pesan:"Kamu selalu bikin hati ini nyaman."},
+    {nama:"Gerbera Putih",arti:"kejujuran hati",emoji:"🌼",pesan:"Tanpa kamu, hari ini terasa kurang warna."},
+    {nama:"Gerbera Kuning",arti:"keceriaan buatmu",emoji:"🌼",pesan:"Semoga hari-harimu selalu cerah kayak bunga ini."}
+  ],
+  alasan:[
+    {emoji:"😊",teks:"selalu bikin senyum walau dalam hati"},
+    {emoji:"🎮",teks:"senang main game bareng, meski sering kalah"},
+    {emoji:"🎬",teks:"nonton film bareng itu momen favorit"},
+    {emoji:"🌼",teks:"matahari dihidupku yang selalu buat kamu bahagia"},
+    {emoji:"🎵",teks:"nikmatin suaramu yang indah dan enak"},
+    {emoji:"💬",teks:"setiap kata dari kamu selalu bikin tenang"},
+    {emoji:"🌙",teks:"mau selalu ada di sisi kamu, kapan pun"},
+    {emoji:"⏳",teks:"tiap detik bareng berharga banget"},
+    {emoji:"🍀",teks:"beruntung bisa kenal kamu"},
+    {emoji:"💖",teks:"cuma ingin kamu selalu bahagia"}
+  ],
+  games:[{nama:"Mobile Legends",emoji:"📱",catatan:"sering marah saat main bareng, maaf ya"},{nama:"Roblox",emoji:"⚔️",catatan:"sering main game horor, obby, sama puzzle"}],
+  movies:[{nama:"Ratatouille",emoji:"🎬",rating:5,catatan:"berhenti nonton pas adegan kiss, hahaha"},{nama:"Turbo",emoji:"🐌",catatan:"kangen suaramu"},{nama:"Mufasa: The Lion King",emoji:"🦁",rating:4,catatan:"wifinya ngeleg, hahaha"}],
+  pesanAkhir:"kamu adalah yang paling berharga. ga perlu foto buat ingat setiap detik bareng kamu.",
+  // SURAT RAHASIA — puitis, pujian, maaf, terima kasih, tidak ngaku soal kisah kalian
+  suratPages: [
+    "Buatmu, asayang\n\nHai asayang,\n\nAku nggak punya kata yang indah. Nggak punya puisi yang bikin menangis. Ada cuma ini — hatimu yang terlalu banyak, dan aku yang masih belajar.\n\nTerima kasih telah ada di hidupku. Terima kasih telah hadir di sini, tepat waktu, tepat rasa.",
+    "Terima kasih telah mengajariku\n\nTerima kasih telah mengajariku cara mencintai seseorang. Tidak hanya mencintai ketika semuanya indah, tetapi juga ketika semuanya susah. Kamu bikin aku paham bahwa cinta bukan soal pria yang kuat selalu, tapi soal pria yang mau tumbuh buat orang yang dia sayang.",
+    "Maaf, aku masih belajar\n\nMaaf karena aku gagal sebagai cowo. Maaf kalau ada saat aku tidak cukup, saat aku membuat kamu menyesah, saat aku tidak bisa menjadi pria yang kamu harapkan. Aku masih belajar, dan aku akan terus belajar — buat kamu.",
+    "Kamu penting bagi aku\n\nKamu penting bagi aku, asayang. Pentingnya tidak bisa diukur dengan kata. Kamu adalah yang bikin aku paham arti cinta yang tulus. Kamu adalah alasan aku ingin menjadi lebih baik. Selalu ada di sampingku, walau dalam diam, walau dalam ketidakpastian.",
+    "Selalu\n\nTerima kasih telah ada. Terima kasih telah memilih aku. Aku sayang kamu, selalu."
+  ],
+  puisi:[
+    {emoji:"🌙",title:"Malam Tanpa Foto",text:"Malam ini tanpa foto bareng,\ntapi hati selalu ingat setiap detik bareng kita.\nSetiap tawa, setiap game seru,\nadalah bintang yang tak pernah padam di langit kenangan."},
+    {emoji:"🌼",title:"Kamu Seperti Gerbera",text:"Kamu seperti gerbera di tengah hari,\ncerah, jujur, dan penuh warna.\nTanpa kata yang terlalu banyak,\nkamu sudah cukup membuat setiap hari bernilai."},
+    {emoji:"❤️",title:"Selalu Ada",text:"Selamat ulang tahun, asayang.\nJangan pernah lupa betapa spesialnya kamu.\nGue akan selalu ada di sisi kamu,\nkapan pun, di mana pun."},
+    {emoji:"🎵",title:"Seasons buatmu",text:"Seperti lagu Wave to Earth yang kita dengar bareng,\nhidup itu ada musimnya — kadang panas, kadang dingin.\nTapi whatever yang terjadi,\nGue tetep di sini, buat kamu."}
+  ]
+};
+
+// ================= LOADING =================
+window.addEventListener("load",()=>setTimeout(()=>document.getElementById("loading").classList.add("hidden"),1500));
+
+// ================= BACKGROUND GENERATOR =================
+const bgLayer = document.getElementById("bg-layer");
+const flowers = ["🌼","🌸","🌹","🌺","🌻","🌷"];
+const texts = ["asayang","cinta","❤️","selalu","bahagia","kamu"];
+
+function randRange(min,max){return Math.random()*(max-min)+min;}
+
+const sakuraWrap = document.createElement("div");
+sakuraWrap.className = "sakura-tree";
+sakuraWrap.innerHTML = `
+  <div class="sakura-trunk"></div>
+  <div class="sakura-branch"></div>
+  <div class="sakura-branch-2"></div>
+  <div class="sakura-blossoms"></div>
+`;
+bgLayer.appendChild(sakuraWrap);
+
+for(let i=0;i<14;i++){
+  const b=document.createElement("div");b.className="bokeh-circle";
+  const s=35+Math.random()*110;
+  b.style.width=s+"px";b.style.height=s+"px";
+  b.style.left=Math.random()*100+"vw";b.style.top=Math.random()*100+"vh";
+  b.style.animationDuration=(14+Math.random()*22)+"s";b.style.animationDelay=Math.random()*5+"s";
+  bgLayer.appendChild(b);
+}
+for(let i=0;i<28;i++){
+  const f=document.createElement("div");f.className="flower";
+  f.textContent=flowers[Math.floor(Math.random()*flowers.length)];
+  f.style.left=Math.random()*100+"vw";f.style.top=Math.random()*100+"vh";
+  f.style.fontSize=(15+Math.random()*24)+"px";
+  f.style.animationDuration=(6+Math.random()*8)+"s";f.style.animationDelay=Math.random()*6+"s";
+  bgLayer.appendChild(f);
+}
+for(let i=0;i<18;i++){
+  const p=document.createElement("div");p.className="petal";
+  p.style.left=Math.random()*100+"vw";p.style.top=Math.random()*100+"vh";
+  p.style.animationDuration=(3.5+Math.random()*4.5)+"s";p.style.animationDelay=Math.random()*5+"s";
+  bgLayer.appendChild(p);
+}
+for(let i=0;i<14;i++){
+  const h=document.createElement("div");h.className="float-heart";
+  h.textContent=["❤️","💖","💗","💕"][Math.floor(Math.random()*4)];
+  h.style.left=Math.random()*100+"vw";h.style.top=Math.random()*100+"vh";
+  h.style.animationDuration=(7+Math.random()*7)+"s";h.style.animationDelay=Math.random()*5+"s";
+  bgLayer.appendChild(h);
+}
+for(let i=0;i<10;i++){
+  const t=document.createElement("div");t.className="float-text";
+  t.textContent=texts[Math.floor(Math.random()*texts.length)];
+  t.style.left=Math.random()*100+"vw";t.style.top=Math.random()*100+"vh";
+  t.style.fontSize=(1.1+Math.random()*1)+"rem";
+  t.style.animationDuration=(8+Math.random()*8)+"s";t.style.animationDelay=Math.random()*6+"s";
+  bgLayer.appendChild(t);
+}
+for(let i=0;i<22;i++){
+  const s=document.createElement("div");s.className="sparkle";
+  s.style.left=Math.random()*100+"vw";s.style.top=Math.random()*100+"vh";
+  s.style.animationDuration=(2.2+Math.random()*2.8)+"s";s.style.animationDelay=Math.random()*3+"s";
+  document.body.appendChild(s);
+}
+
+// ================= CONFETTI CANVAS =================
+const canvas=document.getElementById("confetti-canvas");const ctx=canvas.getContext("2d");
+function resizeCanvas(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+resizeCanvas();window.addEventListener("resize",resizeCanvas);
+let particles=[];
+function spawnConfetti(x=window.innerWidth/2,y=window.innerHeight/2){
+  const colors=["#ff6b9d","#ff9a9e","#fce4ec","#ffcfcf","#ffb7ce"];
+  const count = window.innerWidth < 768 ? 60 : 90;
+  for(let i=0;i<count;i++){
+    particles.push({x:x,y:y,vx:(Math.random()-0.5)*22,vy:(Math.random()-0.5)*22-7,size:Math.random()*9+5,color:colors[Math.floor(Math.random()*colors.length)],life:110,gravity:0.55});
+  }
+}
+function updateConfetti(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  for(let i=particles.length-1;i>=0;i--){
+    const p=particles[i];p.x+=p.vx;p.y+=p.vy;p.vy+=p.gravity;p.life-=2;p.size*=0.975;
+    ctx.fillStyle=p.color;ctx.globalAlpha=p.life/110;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();
+    if(p.life<=0||p.size<0.5)particles.splice(i,1);
+  }
+  ctx.globalAlpha=1;if(particles.length>0)requestAnimationFrame(updateConfetti);
+}
+
+// ================= HEART TRAIL =================
+const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+if(!isMobile){
+  const hearts=[];
+  document.addEventListener("mousemove",e=>{
+    const h=document.createElement("div");h.className="heart-trail";h.textContent="❤️";
+    h.style.left=e.clientX+"px";h.style.top=e.clientY+"px";h.style.opacity="1";
+    document.body.appendChild(h);hearts.push({el:h,life:100});
+  });
+  setInterval(()=>{
+    for(let i=hearts.length-1;i>=0;i--){
+      const h=hearts[i];h.life-=2;h.el.style.opacity=h.life/100;h.el.style.transform=`translateY(${100-h.life}px) scale(${h.life/100})`;
+      if(h.life<=0){h.el.remove();hearts.splice(i,1);}
+    }
+  },25);
+}
+document.addEventListener("click",e=>{
+  if(isMobile) return;
+  for(let i=0;i<6;i++){
+    const s=document.createElement("div");s.className="sparkle";
+    s.style.left=e.clientX+"px";s.style.top=e.clientY+"px";
+    s.style.animation="none";s.style.opacity="1";
+    document.body.appendChild(s);
+    const ang=Math.random()*Math.PI*2,vel=5+Math.random()*8;
+    let tx=e.clientX+Math.cos(ang)*vel,ty=e.clientY+Math.sin(ang)*vel;
+    let l=100;
+    const id=setInterval(()=>{
+      l-=5;s.style.opacity=l/100;s.style.left=(e.clientX+(tx-e.clientX)*(100-l)/100)+"px";
+      s.style.top=(e.clientY+(ty-e.clientY)*(100-l)/100)+"px";s.style.transform=`scale(${l/100})`;
+      if(l<=0){s.remove();clearInterval(id);}
+    },18);
+  }
+});
+
+// ================= NAVIGASI =================
+const slide1=document.getElementById("slide-1"),slideGift=document.getElementById("slide-gift");
+const slide2=document.getElementById("slide-2"),slide3=document.getElementById("slide-3");
+const slide4=document.getElementById("slide-4"),slide5=document.getElementById("slide-5");
+const slide6=document.getElementById("slide-6"),slide7=document.getElementById("slide-7");
+const envelopeWrap=document.getElementById("envelope-wrap"),btnLanjut=document.getElementById("btn-lanjut-hadiah");
+const letterIsi=document.getElementById("letter-isi");
+const music=document.getElementById("bg-music");let musikDimulai=false;
+
+function pindahSlide(id){document.querySelectorAll('.slide').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');updateProgress(id);}
+function updateProgress(id){const bar=document.getElementById("progress-bar");const steps={'slide-1':0,'slide-gift':10,'slide-2':16,'slide-3':28,'slide-4':40,'slide-5':52,'slide-6':64,'slide-7':100};bar.style.width=(steps[id]||0)+"%";}
+
+let heartClicks=0;document.getElementById("heart-seal").addEventListener("click",()=>{
+  heartClicks++;if(heartClicks===5){spawnConfetti(window.innerWidth/2,window.innerHeight/2);updateConfetti();alert("Easter egg! ❤️ Kamu menemukan pesan rahasia: aku sayang kamu lebih dari kata-kata di sini.");}
+});
+
+envelopeWrap.addEventListener("click",()=>{
+  if(envelopeWrap.classList.contains('opened'))return;
+  envelopeWrap.classList.add('opened');spawnConfetti(window.innerWidth/2,window.innerHeight/2);updateConfetti();
+  letterIsi.textContent="";const full=CONFIG.letterPendek;let idx=0;function ketik(){if(idx<full.length){letterIsi.textContent+=full.charAt(idx);idx++;setTimeout(ketik,35);}}ketik();
+  if(!musikDimulai){music.play().catch(()=>{});musikDimulai=true;}
+  setTimeout(()=>btnLanjut.classList.add('ready'),1000);
+});
+btnLanjut.addEventListener("click",()=>pindahSlide('slide-gift'));
+
+const giftBox=document.getElementById("gift-box");
+giftBox.addEventListener("click",()=>{pindahSlide('slide-2');typeMessage('msg-isi-1',CONFIG.messages[0].text,()=>document.getElementById('btn-next-1').classList.add('ready'));});
+
+function typeMessage(elId,text,onFinish){
+  const el=document.getElementById(elId);el.textContent="";let i=0;
+  function ketik(){
+    if(i<text.length){el.textContent+=text.charAt(i);i++;setTimeout(ketik,28);}
+    else if(onFinish){onFinish();}
+  }
+  ketik();
+}
+
+document.getElementById('btn-next-1').addEventListener("click",()=>{pindahSlide('slide-3');typeMessage('msg-isi-2',CONFIG.messages[1].text,()=>document.getElementById('btn-next-2').classList.add('ready'));});
+document.getElementById('skip-1').addEventListener("click",()=>pindahSlide('slide-7'));
+document.getElementById('btn-next-2').addEventListener("click",()=>{pindahSlide('slide-4');typeMessage('msg-isi-3',CONFIG.messages[2].text,()=>document.getElementById('btn-next-3').classList.add('ready'));});
+document.getElementById('skip-2').addEventListener("click",()=>pindahSlide('slide-7'));
+document.getElementById('btn-next-3').addEventListener("click",()=>{pindahSlide('slide-5');typeMessage('msg-isi-4',CONFIG.messages[3].text,()=>document.getElementById('btn-next-4').classList.add('ready'));});
+document.getElementById('skip-3').addEventListener("click",()=>pindahSlide('slide-7'));
+document.getElementById('btn-next-4').addEventListener("click",()=>{pindahSlide('slide-6');typeMessage('msg-isi-5',CONFIG.messages[4].text,()=>document.getElementById('btn-next-5').classList.add('ready'));});
+document.getElementById('skip-4').addEventListener("click",()=>pindahSlide('slide-7'));
+document.getElementById('btn-next-5').addEventListener("click",()=>{pindahSlide('slide-7');const ketikEl=document.getElementById("ketik");const teksAwal=CONFIG.pesanAwal;let i=0;function ketikAwal(){if(i<teksAwal.length){ketikEl.textContent+=teksAwal.charAt(i);i++;setTimeout(ketikAwal,40);}}ketikAwal();});
+document.getElementById('skip-5').addEventListener("click",()=>pindahSlide('slide-7'));
+
+// ================= WEB UTAMA INIT =================
+document.getElementById("penerima").textContent=CONFIG.namaPenerima;
+document.getElementById("countdown-judul").textContent="Hitung Mundur ke "+CONFIG.eventName;
+document.getElementById("pesan-akhir").textContent=CONFIG.pesanAkhir;
+
+function updateCountdown(){
+  const now=new Date().getTime();const target=new Date(CONFIG.targetDate+"T00:00:00").getTime();const diff=target-now;
+  const elH=document.getElementById("hari"),elJ=document.getElementById("jam"),elM=document.getElementById("menit"),elD=document.getElementById("detik");
+  if(diff<0){elH.textContent="00";elJ.textContent="00";elM.textContent="00";elD.textContent="00";document.querySelector(".countdown h2").textContent="🎉 Hari spesial sudah tiba!";return;}
+  const d=Math.floor(diff/(1000*60*60*24));const h=Math.floor((diff%(1000*60*60*24))/(1000*60*60));const m=Math.floor((diff%(1000*60*60))/(1000*60));const s=Math.floor((diff%(1000*60))/1000);
+  elH.textContent=String(d).padStart(2,"0");elJ.textContent=String(h).padStart(2,"0");elM.textContent=String(m).padStart(2,"0");elD.textContent=String(s).padStart(2,"0");
+}
+setInterval(updateCountdown,1000);updateCountdown();
+
+// Puisi
+const puisiGrid=document.getElementById("puisi-grid");CONFIG.puisi.forEach(p=>{const c=document.createElement("div");c.className="puisi-card";c.innerHTML=`<div class="puisi-emoji">${p.emoji}</div><div class="puisi-title">${p.title}</div><div class="puisi-text">${p.text}</div>`;puisiGrid.appendChild(c);});
+
+// Bucket
+const bucketGrid=document.getElementById("bucket-grid");CONFIG.bucketBunga.forEach((item,index)=>{const c=document.createElement("div");c.className="bucket-card";c.innerHTML=`<div class="bucket-emoji">${item.emoji}</div><div class="bucket-nama">${item.nama}</div><div class="bucket-arti">${item.arti}</div><div class="bucket-msg" id="msg-${index}">${item.pesan}</div>`;bucketGrid.appendChild(c);c.addEventListener("click",()=>{c.querySelector(".bucket-msg").classList.toggle("show");});});
+
+// Alasan
+const alasanGrid=document.getElementById("alasan-grid");CONFIG.alasan.forEach(a=>{const c=document.createElement("div");c.className="alasan-card";c.innerHTML=`<div class="alasan-emoji">${a.emoji}</div><div class="alasan-teks">${a.teks}</div>`;alasanGrid.appendChild(c);});
+
+// Games & Movies
+function bintang(n){return "★".repeat(n)+"☆".repeat(5-n);}
+const gameList=document.getElementById("game-list");CONFIG.games.forEach(g=>{const el=document.createElement("div");el.className="list-item";el.innerHTML=`<span class="emoji">${g.emoji}</span><div class="item-info"><h4>${g.nama}</h4><div class="item-catatan">${g.catatan}</div></div>`;gameList.appendChild(el);});
+const movieList=document.getElementById("movie-list");CONFIG.movies.forEach(m=>{const el=document.createElement("div");el.className="list-item";el.innerHTML=`<span class="emoji">${m.emoji}</span><div class="item-info"><h4>${m.nama}</h4><div class="item-catatan">${bintang(m.rating)} ${m.catatan}</div></div>`;movieList.appendChild(el);});
+
+// ======== SURAT RAHASIA (BULLETPROOF) ========
+let currentPage = 0;
+const totalPages = CONFIG.suratPages.length;
+const letterPagesEl = document.getElementById("letter-pages");
+const letterCounter = document.getElementById("letter-counter");
+const btnPrev = document.getElementById("letter-prev");
+const btnNext = document.getElementById("letter-next");
+const modalSurat = document.getElementById("modal-surat");
+const tutupSurat = document.getElementById("tutup-surat");
+
+function renderLetterPage(index) {
+  letterPagesEl.innerHTML = "";
+  const page = document.createElement("div");
+  page.className = "letter-page";
+  const lines = CONFIG.suratPages[index].split("\n");
+  const title = lines[0] || "";
+  const body = lines.slice(1).join("\n").trim();
+  if (title) {
+    const h3 = document.createElement("h3");
+    h3.textContent = title;
+    page.appendChild(h3);
+  }
+  if (body) {
+    const p = document.createElement("p");
+    p.textContent = body;
+    page.appendChild(p);
+  }
+  letterPagesEl.appendChild(page);
+  page.classList.add("visible");
+  letterCounter.textContent = `${index + 1} / ${totalPages}`;
+  btnPrev.disabled = index === 0;
+  btnNext.disabled = index === totalPages - 1;
+}
+
+function bukaSurat() {
+  console.log("bukaSurat dipanggil");
+  modalSurat.style.display = "flex";
+  currentPage = 0;
+  renderLetterPage(currentPage);
+}
+
+tutupSurat.addEventListener("click", () => { modalSurat.style.display = "none"; });
+window.addEventListener("click", (e) => { if (e.target === modalSurat) modalSurat.style.display = "none"; });
+
+btnPrev.addEventListener("click", () => {
+  if (currentPage > 0) {
+    currentPage--;
+    renderLetterPage(currentPage);
+  }
+});
+
+btnNext.addEventListener("click", () => {
+  if (currentPage < totalPages - 1) {
+    currentPage++;
+    renderLetterPage(currentPage);
+  }
+});
+
+// ======== MUSIK ========
+function initMusic(){
+  const musicWrap=document.getElementById("music-wrap");
+  const musicIcon=document.getElementById("music-icon");
+  const viz=document.getElementById("music-viz");
+  let audioCtx=null,analyser=null,dataArray=null,animId=null;
+  function startViz(){if(!audioCtx){audioCtx=new(window.AudioContext||window.webkitAudioContext)();const src=audioCtx.createMediaElementSource(music);analyser=audioCtx.createAnalyser();src.connect(analyser);analyser.connect(audioCtx.destination);analyser.fftSize=256;dataArray=new Uint8Array(analyser.frequencyBinCount);}if(audioCtx.state==="suspended")audioCtx.resume();function render(){if(!musikDimulai)return;analyser.getByteFrequencyData(dataArray);document.querySelectorAll('.viz-bar').forEach((b,i)=>{b.style.height=Math.max(3,(dataArray[i]||0)/2)+"px";});animId=requestAnimationFrame(render);}render();}
+  function stopViz(){if(animId)cancelAnimationFrame(animId);document.querySelectorAll('.viz-bar').forEach(b=>b.style.height="3px");}
+  musicWrap.addEventListener("click",()=>{
+    if(musikDimulai){music.pause();musicWrap.style.background="#aaa";musicIcon.textContent="🔇";viz.style.opacity="0";stopViz();musikDimulai=false;}
+    else{music.play().catch(()=>{});musicWrap.style.background="linear-gradient(135deg,var(--accent),#c2185b)";musicIcon.textContent="🎵";viz.style.opacity="0.85";startViz();musikDimulai=true;}
+  });
+  if(musikDimulai){musicWrap.style.background="linear-gradient(135deg,var(--accent),#c2185b)";musicIcon.textContent="🎵";viz.style.opacity="0.85";startViz();}else{musicWrap.style.background="#aaa";musicIcon.textContent="🔇";viz.style.opacity="0";}
+}
+initMusic();
+
+// Share
+document.querySelector('.share-btn').addEventListener("click",()=>{
+  const url=window.location.href;const text="Hadiah khusus buat asayang ❤️ Buka ini ya!";
+  if(navigator.share){navigator.share({title:"Untuk Kamu ❤️",text,text:url});}else{navigator.clipboard.writeText(url+"\n"+text).then(()=>alert("Link & pesan sudah disalin! Kirim ke asayang lewat WA/IG.")).catch(()=>prompt("Salin ini dan kirim ke asayang:",url));}
+});
+
+// PWA
+let deferredPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;setTimeout(()=>document.getElementById("pwa-prompt").classList.add('show'),6000);});
+document.getElementById("pwa-install").addEventListener("click",async()=>{if(deferredPrompt){deferredPrompt.prompt();const{outcome}=await deferredPrompt.userChoice;if(outcome==='accepted')document.getElementById("pwa-prompt").classList.remove('show');deferredPrompt=null;}});
+document.getElementById("pwa-dismiss").addEventListener("click",()=>document.getElementById("pwa-prompt").classList.remove('show'));
+</script>
+</body>
+</html>
